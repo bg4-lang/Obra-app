@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codara - Orçamento de Obras</title>
+
+<!-- MANIFEST PWA -->
+<link rel="manifest" href="manifest.json">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #0f172a;
+    color: #fff;
+}
+header {
+    background: #16a34a;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    background: #020617;
+}
+nav button {
+    flex: 1;
+    padding: 10px;
+    background: #020617;
+    color: #fff;
+    border: none;
+}
+nav button:hover {
+    background: #16a34a;
+}
+.tab {
+    display: none;
+    padding: 15px;
+}
+.tab.active {
+    display: block;
+}
+.box {
+    background: #020617;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+.calc {
+    background: #16a34a;
+    padding: 10px;
+    border: none;
+    width: 100%;
+    font-size: 16px;
+    margin-top: 10px;
+}
+.resultado {
+    margin-top: 10px;
+}
+.total {
+    font-size: 20px;
+    color: #22c55e;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>CODARA 🧱</header>
+
+<nav>
+<button onclick="abrir('alvenaria')">Alvenaria</button>
+<button onclick="abrir('eletrica')">Elétrica</button>
+<button onclick="abrir('hidraulica')">Hidráulica</button>
+<button onclick="abrir('acabamentos')">Acabamentos</button>
+<button onclick="abrir('total')">Total</button>
+</nav>
+
+<!-- ALVENARIA -->
+<div id="alvenaria" class="tab active">
+<div class="box">
+<h3>Alvenaria (com 10% de perda)</h3>
+<input id="area" type="number" placeholder="Área da obra (m²)">
+<button class="calc" onclick="calcAlvenaria()">Calcular</button>
+<div id="resAlvenaria" class="resultado"></div>
+</div>
+</div>
+
+<!-- ELÉTRICA -->
+<div id="eletrica" class="tab">
+<div class="box">
+<h3>Elétrica</h3>
+<input id="pontos" type="number" placeholder="Quantidade de pontos">
+<input id="precoPonto" type="number" placeholder="Preço médio por ponto (R$)">
+<button class="calc" onclick="calcEletrica()">Calcular</button>
+<div id="resEletrica" class="resultado"></div>
+</div>
+</div>
+
+<!-- HIDRÁULICA -->
+<div id="hidraulica" class="tab">
+<div class="box">
+<h3>Hidráulica</h3>
+<input id="pontosH" type="number" placeholder="Quantidade de pontos">
+<input id="precoH" type="number" placeholder="Preço médio por ponto (R$)">
+<button class="calc" onclick="calcHidraulica()">Calcular</button>
+<div id="resHidraulica" class="resultado"></div>
+</div>
+</div>
+
+<!-- ACABAMENTOS -->
+<div id="acabamentos" class="tab">
+<div class="box">
+<h3>Pisos</h3>
+<input id="pisoArea" type="number" placeholder="Área do piso (m²)">
+<input id="pisoPreco" type="number" placeholder="Preço por m²">
+</div>
+
+<div class="box">
+<h3>Tinta</h3>
+<input id="litros" type="number" placeholder="Litros de tinta">
+<input id="tintaPreco" type="number" placeholder="Preço por litro">
+</div>
+
+<button class="calc" onclick="calcAcabamentos()">Calcular</button>
+<div id="resAcabamentos" class="resultado"></div>
+</div>
+
+<!-- TOTAL -->
+<div id="total" class="tab">
+<div class="box">
+<h3>Total Geral da Obra</h3>
+<div id="resTotal" class="total"></div>
+</div>
+</div>
+
+<script>
+let alvenaria=0, eletrica=0, hidraulica=0, acabamentos=0;
+
+function abrir(id){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    atualizarTotal();
+}
+
+function calcAlvenaria(){
+    let a = Number(area.value);
+
+    let cimentoBase = a * 4;
+    let areiaBase = a * 0.02;
+
+    let cimento = Math.ceil(cimentoBase * 1.10);
+    let areia = (areiaBase * 1.10).toFixed(2);
+
+    let precoCimento = 35;
+    let precoAreia = 120;
+
+    alvenaria = (cimento * precoCimento) + (areia * precoAreia);
+
+    resAlvenaria.innerHTML =
+    `🧱 Área: ${a} m²<br>
+     Cimento: ${cimento} sacos<br>
+     Areia: ${areia} m³<br>
+     💰 Total: R$ ${alvenaria.toFixed(2)}`;
+}
+
+function calcEletrica(){
+    eletrica = Number(pontos.value) * Number(precoPonto.value) * 1.10;
+    resEletrica.innerHTML = `⚡ Total elétrica: R$ ${eletrica.toFixed(2)}`;
+}
+
+function calcHidraulica(){
+    hidraulica = Number(pontosH.value) * Number(precoH.value) * 1.10;
+    resHidraulica.innerHTML = `🚰 Total hidráulica: R$ ${hidraulica.toFixed(2)}`;
+}
+
+function calcAcabamentos(){
+    acabamentos =
+      ((Number(pisoArea.value)*Number(pisoPreco.value)) +
+      (Number(litros.value)*Number(tintaPreco.value))) * 1.10;
+
+    resAcabamentos.innerHTML = `🏠 Total acabamentos: R$ ${acabamentos.toFixed(2)}`;
+}
+
+function atualizarTotal(){
+    let total = alvenaria + eletrica + hidraulica + acabamentos;
+    resTotal.innerHTML = `💰 TOTAL DA OBRA: R$ ${total.toFixed(2)}`;
+}
+
+// SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+</body>
+</html>
